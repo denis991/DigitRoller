@@ -2,6 +2,10 @@
 
 DigitRoller is a dependency-free, single-page number animation demo built with HTML, CSS and vanilla JavaScript. It animates the digits in a value while changing surrounding text immediately.
 
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the parser, formatting, animation, accessibility, and testing milestones.
+
 ## Run locally
 
 No package manager, build step or server is required.
