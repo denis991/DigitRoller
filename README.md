@@ -1,59 +1,48 @@
 # DigitRoller
 
-DigitRoller is a dependency-free, single-page number animation demo built with HTML, CSS and vanilla JavaScript. It animates the digits in a value while changing surrounding text immediately.
-
-## Roadmap
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the parser, formatting, animation, accessibility, and testing milestones.
+DigitRoller is a dependency-free, single-page number animation demo built with HTML, CSS and vanilla JavaScript. It animates digit columns while changing surrounding labels and units immediately.
 
 ## Run locally
 
-No package manager, build step or server is required.
+Open `index.html` in a modern browser. No package manager, build step, or runtime dependency is needed.
 
-1. Clone or download this repository.
-2. Open `index.html` in a modern browser.
-3. Edit **Текущее значение** and **Новое значение**.
-4. Select **Анимировать** to switch the preview between the two values.
+## Behavior
 
-The interface and labels are currently in Russian.
+- Extracts the first numeric run without converting it to JavaScript `Number`; long digit strings and trailing zeros are preserved.
+- Keeps the surrounding prefix and suffix as ordinary text.
+- Animates integer and fractional digits in separate vertical reels.
+- Aligns integer digits to the right and fractional digits to the left.
+- Wraps a reel through zero when the destination digit is lower.
+- Shows values without numeric content as plain text instead of retaining stale digit columns.
+- Supports an explicit decimal separator choice: legacy automatic mode, period, comma, or integer-only.
+- Preserves the original last-separator heuristic in automatic mode for backward compatibility.
+- Respects `prefers-reduced-motion` and announces the selected value once through a separate live region rather than exposing every animated digit to screen readers.
+- Cancels a pending animation frame before scheduling the next target for the same reel.
 
-## Current behavior
+## Decimal separator examples
 
-- Finds the first numeric run in the input and separates it from prefix/suffix text.
-- Animates integer and fractional digits in independent vertical reels.
-- Pads integer columns on the left and fractional columns on the right so values with different digit counts can be compared.
-- Wraps a reel through 0 when a target digit is lower than its current digit.
-- Changes non-numeric text, including currency and units, without digit animation.
-- Uses CSS custom properties for reel dimensions, duration, easing and colors.
+| Input | Mode | Integer digits | Fraction |
+|---|---|---:|---:|
+| `1,234.50` | Period | `1234` | `50` |
+| `1.234,50` | Comma | `1234` | `50` |
+| `1,234,567` | Integer-only | `1234567` | — |
 
-## Input parsing limitations
+Automatic mode keeps the original last-dot/last-comma heuristic. Use an explicit mode when the input convention is known.
 
-The current parser is intentionally small and is not a locale-aware number parser:
+## Development and tests
 
-- Only the first numeric run is animated; additional numbers remain part of the suffix.
-- The last `.` or `,` is treated as the decimal separator. Earlier punctuation is removed only when it matches the three-digit grouping heuristic.
-- A leading sign is treated as prefix text, not as part of the numeric value.
-- Digits are ASCII `0`–`9`; localized numeral systems are not normalized.
-- Ambiguous values such as `1,234` cannot be interpreted reliably without an explicit locale or formatting option.
+The parser is a pure module and can be tested without browser globals:
 
-Do not use the demo as a financial or precision-number formatter.
+```bash
+npm test
+npm run check
+```
 
-## Quality baseline (2026-12-20)
+The test suite covers prefixes/suffixes, automatic and explicit separators, grouped integers, empty input, multiple numeric runs, long digit strings, and option validation. Browser rendering and assistive-technology integration still need manual cross-browser testing.
 
-- Repository is a static HTML/CSS/JS application with no runtime dependencies.
-- No `package.json`, automated test runner, lint configuration or GitHub Actions workflow is currently present.
-- The inline JavaScript passed a syntax parse using the JavaScript `Function` parser during the source audit.
-- Browser interaction, cross-browser rendering, screen-reader behavior and responsive visual behavior have not yet been exercised in an automated or manual browser session.
-- The next quality work should establish deterministic tests for parsing and animation-state transitions before expanding formatting behavior.
+## Scope limitation
 
-## Suggested manual smoke test
-
-- Load the page and confirm the initial value is rendered.
-- Animate from `30,00 $/month` to `300,00 $/year`, then back.
-- Try values with more/fewer integer digits and fractional digits.
-- Try a value with no digits and one with multiple numeric groups.
-- Resize the viewport and verify controls remain usable.
-- Check keyboard activation and reduced-motion behavior (currently not implemented).
+DigitRoller is an animation demo, not a financial calculator or precision-number formatter. It does not perform arithmetic, currency conversion, or locale-aware formatting beyond the explicitly selected separator policy.
 
 ## License
 
